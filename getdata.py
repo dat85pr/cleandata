@@ -68,3 +68,40 @@ df=df.drop_duplicates()
 df1=df.drop(columns="Ngày").drop_duplicates(keep='first')
 df1["Ngày"]=df.loc[df1.index]["Ngày"]
 df1['Quận'] = df1['Quận'].str.replace('Thị xã ', '').str.replace('Huyện ', '').str.replace('Quận ', '')
+'chuan hoa loai nha o'
+mapping = {
+    'Nhà ngõ, hẻm': 1,
+    'Nhà mặt phố, mặt tiền': 2,
+    'Nhà biệt thự': 3,
+    'Nhà phố liền kề': 4,
+    'Không rõ': 5
+}
+df1['Loại hình nhà ở'] = df1['Loại hình nhà ở'].map(mapping)
+'chuan hoa giay to phap ly'
+
+legal_mapping = {
+    'Đã có sổ': 1,
+    'Không rõ': 2,
+    'Đang chờ sổ': 3,
+    'Giấy tờ khác': 4
+}
+df1['Giấy tờ pháp lý'] = df1['Giấy tờ pháp lý'].map(legal_mapping)
+
+'tach cot ngay thang nam'
+df1['Năm'] = df1['Ngày'].dt.year
+df1['Tháng'] = df1['Ngày'].dt.month
+df1['Ngày_trong_tháng'] = df1['Ngày'].dt.day
+
+df1 = df1.drop(columns='Ngày')
+df1 = df1.rename(columns={'Ngày_trong_tháng': 'Ngày'})
+'xoa cot dia chi, chuan hoa lai'
+df1 = df1.drop(columns=['Địa chỉ'])
+df1 = df1.drop(columns=["Tỉnh/Thành phố"])
+'chuan hoa quan ve so'
+danh_sach_quan = sorted(df1['Quận'].unique().tolist())
+quan_to_num = {quan: i for i, quan in enumerate(danh_sach_quan)}
+df1['Quận'] = df1['Quận'].map(quan_to_num)
+'chuan hoa huyen'
+danh_sach_phuong = sorted(df1['Huyện'].unique().tolist())
+phuong_mapping = {ten: i for i, ten in enumerate(danh_sach_phuong)}
+df1['Huyện'] = df1['Huyện'].map(phuong_mapping)
